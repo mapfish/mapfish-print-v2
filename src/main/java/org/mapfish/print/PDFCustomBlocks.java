@@ -61,7 +61,7 @@ public class PDFCustomBlocks extends PdfPageEventHelper {
     private HeaderFooter footer;
     private PJsonObject footerParams;
     private String backgroundPdf;
-    private final List<Throwable> errors = Collections.synchronizedList(new ArrayList());
+    private final List<Throwable> errors = Collections.synchronizedList(new ArrayList<Throwable>());
     private final List<PdfReader> readers;
 
     /**
@@ -204,6 +204,14 @@ public class PDFCustomBlocks extends PdfPageEventHelper {
         this.backgroundPdf = backgroundPdf;
     }
 
+    public void addError(Exception e) {
+        addError((Throwable) e);
+    }
+
+    /**
+     * Same as {@link #addError(Exception)}, for failures that are not exceptions, such as an
+     * {@link OutOfMemoryError} while reading a tile.
+     */
     public void addError(Throwable e) {
         errors.add(e);
         if (LOGGER.isDebugEnabled()) {

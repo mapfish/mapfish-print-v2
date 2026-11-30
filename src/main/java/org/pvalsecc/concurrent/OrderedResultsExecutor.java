@@ -149,8 +149,28 @@ public class OrderedResultsExecutor<RESULT> {
                     ++nextOutput;
                     output.remove(first);
                 }
-                first.resultCollector.handle(first.result);
+                if (!first.hasError()) {
+                    //a failed task has no result to hand over, its error was logged by the runner
+                    try {
+                        first.resultCollector.handle(first.result);
+                    } catch (Throwable t) {
+                        //keep going, otherwise the results waiting after this one would not be delivered
+                        logError("Result " + first.sequenceNumber + " of [" + name + "] could not be handled", t);
+                    }
+                }
             }
+        }
+    }
+
+    /**
+     * Logs an error. A failure of the logging itself, possible when the memory is exhausted, must
+     * not stop the caller.
+     */
+    private static void logError(String message, Throwable error) {
+        try {
+            LOGGER.error(message, error);
+        } catch (Throwable ignored) {
+            //nothing more can be done
         }
     }
 
@@ -185,12 +205,18 @@ public class OrderedResultsExecutor<RESULT> {
                 try {
                     final RESULT process = cur.task.process();
                     cur.setResult(process);
+                } catch (Throwable t) {
+                    cur.setError(t);
+                    logError("Task " + cur.sequenceNumber + " of [" + name + "] failed", t);
+                }
+                try {
+                    //a failed task takes its place in the output too, otherwise the results of the
+                    //tasks scheduled after it would never be delivered
                     addOutput(cur);
                 } catch (Throwable t) {
-                    cur.setState(ExecutionState.ERROR);
-                    cur.setError(t);
+                    logError("The results of [" + name + "] could not be delivered", t);
                 } finally {
-                    cur.setState(ExecutionState.DONE);
+                    cur.setState(cur.hasError() ? ExecutionState.ERROR : ExecutionState.DONE);
                 }
             }
         }
@@ -237,6 +263,10 @@ public class OrderedResultsExecutor<RESULT> {
         public synchronized void setError(Throwable error) {
             this.error = error;
         }
+
+        public synchronized boolean hasError() {
+            return error != null;
+        }
     }
 
     /**
@@ -258,6 +288,9 @@ public class OrderedResultsExecutor<RESULT> {
         /**
          * Will be called sequentially (no // execution for the same instance)
          * with each task's result, in the order the task have been scheduled.
+         * <p/>
+         * Not called for a task whose {@link Task#process()} threw: such a task is logged and
+         * skipped. A task that must report its failure has to catch it and return it in its result.
          */
         public void handle(RESULT result);
     }
