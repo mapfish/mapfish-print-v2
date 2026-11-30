@@ -188,6 +188,14 @@ public class RenderingContext {
         return layout;
     }
 
+    public void addError(Exception e) {
+        customBlocks.addError(e);
+    }
+
+    /**
+     * Same as {@link #addError(Exception)}, for failures that are not exceptions, such as an
+     * {@link OutOfMemoryError} while reading a tile.
+     */
     public void addError(Throwable e) {
         customBlocks.addError(e);
     }
