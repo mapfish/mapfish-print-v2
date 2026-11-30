@@ -1,5 +1,13 @@
 # Mapfish Print 2 Release notes
 
+## Release 2.5.3
+
+Release notes:
+
+* An error while reading a map tile, such as running out of memory, no longer blocks the print requests that follow: the tile is left out, and the error is logged and reported in the PDF like other tile errors.
+* A failure while a tile is drawn is logged and no longer delays the tiles waiting after it.
+* `RenderingContext.addError` and `PDFCustomBlocks.addError` also accept a `Throwable`.
+
 ## Release 2.5.2
 
 Release notes:
