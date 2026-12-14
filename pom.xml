@@ -41,7 +41,6 @@
     <!--log4j-version>2.24.3</log4j-version-->
     <spring.version>7.0.9</spring.version>
     <gt.version>35.3-SNAPSHOT</gt.version>
-    <imagen.version>0.9.3</imagen.version> <!-- sync with gt-platform-dependences -->
     <pdfbox.version>3.0.8</pdfbox.version>
     <metrics-version>4.2.40</metrics-version>
     <!--jackson2.version>2.18.2</jackson2.version-->
@@ -120,17 +119,6 @@
         <groupId>org.json</groupId>
         <artifactId>json</artifactId>
         <version>20260814</version>
-      </dependency>
-      <dependency>
-        <groupId>org.eclipse.imagen</groupId>
-        <artifactId>imagen-core</artifactId>
-        <version>${imagen.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.eclipse.imagen</groupId>
-        <artifactId>imagen-legacy-codec-core</artifactId>
-        <version>${imagen.version}</version>
-        <scope>provided</scope>
       </dependency>
       <dependency>
         <groupId>io.dropwizard.metrics</groupId>
